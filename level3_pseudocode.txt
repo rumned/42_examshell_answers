@@ -1,0 +1,279 @@
+LEVEL 3 PSEUDOCODE
+==================
+
+======================================================================
+floodfill
+======================================================================
+
+STRUCT t_point
+    x    (width, x-axis)
+    y    (height, y-axis)
+
+FUNCTION fill(tab, size, cur, to_fill)
+    IF cur is outside the grid (x < 0, x >= size.x, y < 0, y >= size.y)
+       OR tab[cur.y][cur.x] is not to_fill
+        RETURN
+    SET tab[cur.y][cur.x] to 'F'
+    CALL fill on left   (x - 1, y)
+    CALL fill on right  (x + 1, y)
+    CALL fill on up     (x, y - 1)
+    CALL fill on down   (x, y + 1)
+
+FUNCTION flood_fill(tab, size, begin)
+    CALL fill(tab, size, begin, tab[begin.y][begin.x])
+
+
+======================================================================
+fprime
+======================================================================
+
+FUNCTION is_prime(n)
+    FOR i FROM 2 UP TO n - 1
+        IF n is divisible by i
+            RETURN 0
+    RETURN 1
+
+FUNCTION fprime(str)
+    n = convert str to integer
+    factor = 2
+    first = true
+    IF n == 1
+        PRINT "1"
+    WHILE factor <= n
+        IF n is divisible by factor AND factor is prime
+            IF first
+                PRINT factor
+            ELSE
+                PRINT "*" + factor
+            first = false
+            n = n / factor
+        ELSE
+            factor = factor + 1
+
+FUNCTION main(argc, argv)
+    IF argc == 2
+        CALL fprime(argv[1])
+    PRINT newline
+    RETURN 0
+
+
+======================================================================
+ft_list_foreach
+======================================================================
+
+STRUCT t_list (void * version)
+    next    pointer to the next t_list
+    data    void *
+
+FUNCTION ft_list_foreach(begin_list, f)      // f takes a void *
+    node = begin_list
+    WHILE node is not NULL
+        CALL f(node.data)
+        node = node.next
+
+
+======================================================================
+ft_list_remove_if
+======================================================================
+
+STRUCT t_list (void * version)
+    next    pointer to the next t_list
+    data    void *
+
+FUNCTION ft_list_remove_if(begin_list, data_ref, cmp)    // cmp takes two void *
+    IF begin_list is NULL OR *begin_list is NULL
+        RETURN
+    cur = *begin_list
+    IF cmp(cur.data, data_ref) == 0
+        *begin_list = cur.next
+        FREE cur
+        CALL ft_list_remove_if(begin_list, data_ref, cmp)   // recheck new head
+    ELSE
+        CALL ft_list_remove_if(address of cur.next, data_ref, cmp)
+
+
+======================================================================
+ft_split
+======================================================================
+
+FUNCTION ft_wordlen(str)
+    i = 0
+    WHILE str[i] is not end of string AND not space, tab, or newline
+        i = i + 1
+    RETURN i
+
+FUNCTION word_dupe(str)
+    len = ft_wordlen(str)
+    word = allocate len + 1 chars
+    word[len] = end of string
+    COPY the first len chars of str into word
+    RETURN word
+
+FUNCTION count_words(str)
+    count = 0
+    SKIP whitespace
+    WHILE not end of string
+        count = count + 1
+        SKIP non-whitespace characters
+        SKIP whitespace
+    RETURN count
+
+FUNCTION fill_words(array, str)
+    index = 0
+    SKIP whitespace
+    WHILE not end of string
+        array[index] = word_dupe(str)
+        index = index + 1
+        SKIP non-whitespace characters
+        SKIP whitespace
+
+FUNCTION ft_split(str)
+    num_words = count_words(str)
+    array = allocate (num_words + 1) pointers
+    array[num_words] = NULL
+    CALL fill_words(array, str)
+    RETURN array
+
+
+======================================================================
+rev_wstr
+======================================================================
+
+FUNCTION main(ac, av)
+    IF ac == 2
+        // Pass 1: count words
+        count = 0, i = 0
+        WHILE av[1][i] is not end of string
+            SKIP spaces and tabs
+            IF not end of string
+                count = count + 1
+                SKIP non-whitespace characters
+        words = allocate (count + 1) string pointers
+        IF allocation failed
+            RETURN 1
+
+        // Pass 2: copy each word into words[]
+        i = 0, j = 0
+        WHILE av[1][i] is not end of string
+            SKIP spaces and tabs
+            IF not end of string
+                len = length of the word starting at i
+                words[j] = allocate len + 1 chars
+                COPY the word into words[j] and add end of string
+                j = j + 1
+
+        // Pass 3: print in reverse order
+        j = j - 1
+        WHILE j >= 0
+            PRINT words[j]
+            IF j > 0
+                PRINT " "
+            FREE words[j]
+            j = j - 1
+        FREE words
+    PRINT newline
+    RETURN 0
+
+
+======================================================================
+rostring
+======================================================================
+
+FUNCTION skip_whitespace(str, i)
+    WHILE str[i] is space or tab
+        i = i + 1
+    RETURN i
+
+FUNCTION ft_wordlen(str)
+    i = 0
+    WHILE str[i] is not end of string AND not space or tab
+        i = i + 1
+    RETURN i
+
+FUNCTION print_word(str, i, is_first)
+    i = skip_whitespace(str, i)
+    word_len = ft_wordlen(str + i)
+    IF *is_first == 0
+        PRINT " "
+    PRINT word_len chars starting at str[i]
+    *is_first = 0
+    RETURN i + word_len
+
+FUNCTION epur_str(str)
+    i = skip_whitespace(str, 0)
+    is_first = 1
+    WHILE str[i] is not end of string
+        i = print_word(str, i, address of is_first)
+        i = skip_whitespace(str, i)
+    RETURN is_first
+
+FUNCTION main(argc, argv)
+    IF argc >= 2
+        str = argv[1]
+        i = skip_whitespace(str, 0)
+        i = i + ft_wordlen(str + i)                  // move past the first word
+        is_first = epur_str(str + i)                 // print the remaining words
+        CALL print_word(str, 0, address of is_first) // print the first word last
+    PRINT newline
+    RETURN 0
+
+
+======================================================================
+sort_int_tab
+======================================================================
+
+FUNCTION sort_int_tab(tab, size)
+    i = 0
+    WHILE i < size - 1
+        IF tab[i] > tab[i + 1]
+            SWAP tab[i] and tab[i + 1]
+            i = 0                // restart from the beginning
+        ELSE
+            i = i + 1
+
+
+======================================================================
+ft_itoa
+======================================================================
+
+FUNCTION ft_itoa(nbr)
+    value = nbr as a long
+    digits = 0
+
+    IF value > 0
+        digits = number of digits in value
+    ELSE IF value < 0
+        value = -value
+        digits = number of digits in value + 1   // extra space for '-'
+    ELSE
+        digits = 1                               // the number 0
+
+    arr = allocate digits + 1 chars
+    arr[digits] = end of string
+
+    FOR i FROM digits - 1 DOWN TO 0
+        arr[i] = (value % 10) as a character
+        value = value / 10
+
+    IF nbr < 0
+        arr[0] = '-'
+    RETURN arr
+
+
+======================================================================
+sort_list
+======================================================================
+
+STRUCT t_list (int version)
+    data    int
+    next    pointer to the next t_list
+
+FUNCTION sort_list(lst, cmp)                 // cmp takes two ints
+    head = lst
+    WHILE lst.next is not NULL
+        IF cmp(lst.data, lst.next.data) == 0
+            SWAP lst.data and lst.next.data
+            lst = head           // restart from the head
+        ELSE
+            lst = lst.next
+    RETURN head
